@@ -1,0 +1,139 @@
+#include <iostream>
+#include <limits>
+#include <iomanip>
+#include <vector>
+
+using namespace std;
+
+struct Precios {
+    double precio_mesa;
+    double precio_silla;
+};
+
+struct Restriccion {
+    double coef_mesas;
+    double coef_sillas;
+    double limite;
+};
+
+struct Punto {
+    int x1, x2;
+};
+
+const int MAX_RESTRICCIONES = 10;
+vector<Restriccion> restricciones;
+Punto puntoOptimo = {0, 0};
+
+// Inicializa precios y restricciones fijos
+Precios inicializarPrecios() {
+    Precios precios;
+    precios.precio_mesa = 7;
+    precios.precio_silla = 5;
+
+    cout << "\nPrecios establecidos automáticamente:" << endl;
+    cout << "Mesa: $" << fixed << setprecision(2) << precios.precio_mesa << endl;
+    cout << "Silla: $" << fixed << setprecision(2) << precios.precio_silla << endl;
+
+    return precios;
+}
+
+void inicializarRestricciones() {
+    restricciones.clear();
+    restricciones.push_back({4, 3, 240}); // Carpintería
+    restricciones.push_back({2, 1, 100}); // Pintura
+    restricciones.push_back({0, 1, 60});  // Inventario sillas
+
+    cout << "\nRestricciones establecidas automáticamente:" << endl;
+    cout << "R1: 4x₁ + 3x₂ ≤ 240 (Carpintería)" << endl;
+    cout << "R2: 2x₁ + 1x₂ ≤ 100 (Pintura)" << endl;
+    cout << "R3: 0x₁ + 1x₂ ≤ 60 (Inventario sillas)" << endl;
+    cout << "x₁ ≥ 0, x₂ ≥ 0" << endl;
+}
+
+void mostrarFuncionGanancia(const Precios& precios) {
+    cout << "\nFunción de ganancia: Maximizar Z = "
+         << precios.precio_mesa << "x₁ + " << precios.precio_silla << "x₂" << endl;
+}
+
+void calcularSolucionOptima(const Precios& precios) {
+    int mejor_x1 = 0;
+    int mejor_x2 = 0;
+    double ganancia_max = 0.0;
+
+    for (int x1 = 0; x1 <= 100; ++x1) {
+        for (int x2 = 0; x2 <= 100; ++x2) {
+            bool cumple = true;
+            for (const auto& r : restricciones) {
+                if (r.coef_mesas * x1 + r.coef_sillas * x2 > r.limite) {
+                    cumple = false;
+                    break;
+                }
+            }
+            if (cumple) {
+                double ganancia = x1 * precios.precio_mesa + x2 * precios.precio_silla;
+                if (ganancia > ganancia_max) {
+                    ganancia_max = ganancia;
+                    mejor_x1 = x1;
+                    mejor_x2 = x2;
+                }
+            }
+        }
+    }
+    puntoOptimo.x1 = mejor_x1;
+    puntoOptimo.x2 = mejor_x2;
+
+    cout << "\n===== Solución Óptima =====" << endl;
+    cout << "Mesas (x₁): " << mejor_x1 << endl;
+    cout << "Sillas (x₂): " << mejor_x2 << endl;
+    cout << "Ganancia máxima: $" << fixed << setprecision(2) << ganancia_max << endl;
+}
+
+void salirDelPrograma() {
+    cout << "\nGracias por usar el sistema de optimización, vuelva pronto.\n";
+    exit(0);
+}
+
+void mostrarMenu() {
+    cout << "\n===== Menú Principal =====" << endl;
+    cout << "1. Mostrar precios de venta" << endl;
+    cout << "2. Mostrar restricciones de producción" << endl;
+    cout << "3. Mostrar función de ganancia" << endl;
+    cout << "4. Calcular solución óptima" << endl;
+    cout << "5. Salir" << endl;
+    cout << "Seleccione una opción: ";
+}
+
+int main() {
+    Precios precios_ingresados = inicializarPrecios();
+    inicializarRestricciones();
+
+    while (true) {
+        mostrarMenu();
+        int opcion;
+        cin >> opcion;
+
+        switch (opcion) {
+            case 1:
+                precios_ingresados = inicializarPrecios();
+                break;
+            case 2:
+                inicializarRestricciones();
+                break;
+            case 3:
+                mostrarFuncionGanancia(precios_ingresados);
+                break;
+            case 4:
+                calcularSolucionOptima(precios_ingresados);
+                break;
+            case 5:
+                salirDelPrograma();
+                break;
+            default:
+                cout << "Opción no válida. Intente de nuevo." << endl;
+                cin.clear();
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                break;
+        }
+    }
+    return 0;
+}
